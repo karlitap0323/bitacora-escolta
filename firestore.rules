@@ -1,12 +1,89 @@
 rules_version = '2';
+// Reglas de seguridad de la Bitácora de escolta.
+// - Solo entran usuarios activos de la lista "usuarios" (la maneja la administradora desde la app).
+// - Operadores: leen y registran servicios; no pueden borrar, ni cambiar un servicio culminado
+//   (salvo deshacer dentro de 30 min), ni tocar usuarios, catálogos base o historial.
+// - Cada cambio queda firmado (quién y cuándo, con hora del servidor) y se anota en "historial",
+//   que nadie puede editar ni borrar.
+// - En Authentication > Settings > User actions debe estar desmarcado "Enable create (sign-up)".
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo usuarios que ingresaron con correo y clave pueden leer y escribir.
-    // IMPORTANTE: en Authentication > Settings > User actions desmarcar "Enable create (sign-up)"
-    // para que solo existan los usuarios creados por Karla en la consola.
-    match /{col}/{id} {
-      allow read, write: if request.auth != null
-        && col in ['servicios','cat_cli','cat_cus','placas','lugares','operadores','config'];
+
+    function signed() { return request.auth != null && request.auth.token.email is string; }
+    function em() { return request.auth.token.email.lower(); }
+    function d(p) { return /databases/$(database)/documents/$(p); }
+    function ownerDoc() { return /databases/$(database)/documents/config/owner; }
+    function userDoc() { return /databases/$(database)/documents/usuarios/$(em()); }
+    function isOwner() { return signed() && exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid; }
+    function isUser() { return signed() && exists(userDoc()) && get(userDoc()).data.activo == true; }
+    function isAdmin() { return isOwner() || (isUser() && get(userDoc()).data.rol == 'admin'); }
+    function member() { return isOwner() || isUser(); }
+
+    function nd() { return request.resource.data; }
+    function stamped() { return nd().uBy == em() && nd().uAt == request.time; }
+    function createdNow() { return nd().crBy == em() && nd().crAt == request.time; }
+    function keepsCreator() { return nd().get('crBy', null) == resource.data.get('crBy', null)
+                                  && nd().get('crAt', null) == resource.data.get('crAt', null); }
+    function stamps() { return ['uBy','uAt','crBy','crAt']; }
+    function str(k, n) { return !(k in nd()) || (nd()[k] is string && nd()[k].size() <= n); }
+    function hora(k) { return !(k in nd()) || nd()[k] == '' || (nd()[k] is string && nd()[k].matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
+    function fecha(k) { return !(k in nd()) || nd()[k] == '' || (nd()[k] is string && nd()[k].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')); }
+
+    function servicioValido() {
+      return nd().keys().hasOnly(['otm','fecha','cli','book','cont','cont2','tcus','fcita','tipo','serv','ori','dori','des','ddes',
+               'emp','placa','cond','tel','cus','hprog','hcita','opA','hesc','hini','aobs','aAt','opC','hlleg','hfin','est','ley',
+               'cobs','cAt','creado','cAtCita','sinCita','uBy','uAt','crBy','crAt'])
+        && nd().otm is string && nd().otm.size() > 0 && nd().otm.size() <= 40
+        && fecha('fecha') && fecha('fcita')
+        && hora('hprog') && hora('hcita') && hora('hesc') && hora('hini') && hora('hlleg') && hora('hfin')
+        && str('placa', 12) && str('aobs', 1000) && str('cobs', 1000);
     }
+    // Culminado y sin cambios hace más de 30 min: solo la administradora puede modificarlo.
+    function bloqueado() { return resource.data.get('hfin', '') != '' && request.time > resource.data.uAt + duration.value(30, 'm'); }
+
+    match /servicios/{id} {
+      allow read: if member();
+      allow create: if member() && stamped() && createdNow() && servicioValido();
+      allow update: if member() && stamped() && keepsCreator() && servicioValido() && (isAdmin() || !bloqueado());
+      allow delete: if isAdmin();
+    }
+
+    // Catálogos que crecen al registrar (cliente, custodia, placa, lugar, operador nuevos).
+    function catValido(campos) { return nd().keys().hasOnly(campos.concat(stamps())) && nd().size() <= campos.size() + 4
+                                   && str('v', 120) && str('emp', 120) && str('l', 200) && str('d', 60) && str('n', 60); }
+    match /cat_cli/{id}    { allow read: if member(); allow create: if member() && stamped() && createdNow() && catValido(['v']);     allow update, delete: if isAdmin(); }
+    match /cat_cus/{id}    { allow read: if member(); allow create: if member() && stamped() && createdNow() && catValido(['v']);     allow update, delete: if isAdmin(); }
+    match /placas/{id}     { allow read: if member(); allow create: if member() && stamped() && createdNow() && catValido(['emp']);   allow update, delete: if isAdmin(); }
+    match /lugares/{id}    { allow read: if member(); allow create: if member() && stamped() && createdNow() && catValido(['l','d']); allow update, delete: if isAdmin(); }
+    match /operadores/{id} { allow read: if member(); allow create: if member() && stamped() && createdNow() && catValido(['n']);     allow update, delete: if isAdmin(); }
+
+    // Catálogos base: los lee el equipo, solo la administradora los cambia.
+    match /config/base { allow read: if member(); allow write: if isAdmin(); }
+    // Dueña de la app: se registra una sola vez (primer ingreso de Karla) y no se puede cambiar.
+    match /config/owner {
+      allow read: if signed();
+      allow create: if signed() && nd().uid == request.auth.uid && nd().keys().hasOnly(['uid'].concat(stamps()));
+      allow update, delete: if false;
+    }
+
+    // Usuarios autorizados (id = correo en minúsculas): {n, rol: 'op'|'admin', activo}.
+    match /usuarios/{email} {
+      allow read: if isAdmin() || (signed() && email == em());
+      allow create, update: if isAdmin() && nd().keys().hasOnly(['n','rol','activo'].concat(stamps()))
+                            && nd().rol in ['op','admin'] && nd().activo is bool && str('n', 60) && email == email.lower();
+      allow delete: if isAdmin();
+    }
+
+    // Historial de cambios: se agrega, nunca se edita ni se borra.
+    match /historial/{id} {
+      allow read: if isAdmin();
+      allow create: if member() && nd().by == em() && nd().at == request.time
+                    && nd().keys().hasOnly(['col','id','acc','otm','by','at']) && nd().acc in ['crear','editar','borrar']
+                    && str('otm', 40) && str('col', 20) && str('id', 120);
+      allow update, delete: if false;
+    }
+
+    // Todo lo demás, cerrado.
+    match /{path=**} { allow read, write: if false; }
   }
 }

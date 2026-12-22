@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra rápido y funcione con mala señal.
-const V='bitacora-v1';
+const V='bitacora-v2';
 const SHELL=['./','index.html','config.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','vendor/xlsx.full.min.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

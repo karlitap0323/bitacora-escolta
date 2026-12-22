@@ -170,7 +170,9 @@ label{display:flex;flex-wrap:wrap;column-gap:4px;align-items:baseline}label>inpu
 @media(max-width:600px){.hero-art{width:88px;height:88px}}
 #lg{position:fixed;inset:0;z-index:100;background:#e9eff8;display:grid;place-items:center;padding:20px;overflow:auto}#lg[hidden]{display:none}
 #lg form{width:100%;max-width:380px;display:grid;gap:14px;background:#0e1433;color:#f2f5fb;border-radius:28px;padding:28px 22px;box-shadow:0 20px 50px #0e143355}
-#lg h2{margin:0;font-size:26px}#lg .sub{margin:0;color:#a3acc9}#lg label{display:grid;gap:6px}#lg input{min-height:52px}#lg #lg_m{min-height:1.4em;margin:0;color:#ffc14d}
+#lg h2{margin:0;font-size:26px}#lg .lgx{width:100%;max-width:380px;display:grid;gap:14px;background:#0e1433;color:#f2f5fb;border-radius:28px;padding:28px 22px}#lg .lgx[hidden]{display:none}
+body:not([data-role=admin]) .adm{display:none!important}
+.ut{width:100%;border-collapse:collapse;font-size:14px}.ut td,.ut th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}#lg .sub{margin:0;color:#a3acc9}#lg label{display:grid;gap:6px}#lg input{min-height:52px}#lg #lg_m{min-height:1.4em;margin:0;color:#ffc14d}
 .lnk{background:none!important;border:0;color:inherit;text-decoration:underline;padding:0;min-height:0!important;font:inherit;cursor:pointer;width:auto!important}
 body.locked{overflow:hidden}
 header .lnk{opacity:.7;font-size:13px}#lg_u{display:none}
@@ -180,7 +182,8 @@ header .lnk{opacity:.7;font-size:13px}#lg_u{display:none}
 <div id="lg" hidden><form id="lg_f" autocomplete="on"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><use href="#art"/></svg><h2>Bitácora de escolta</h2><p class="sub">Ingresa con el correo y la clave que te dio Karla.</p>
 <label>Correo<input id="lg_e" type="email" autocomplete="username" required inputmode="email"></label>
 <label>Clave<input id="lg_p" type="password" autocomplete="current-password" required></label>
-<button class="p" id="lg_b">Ingresar</button><button type="button" id="lg_r" class="lnk">Olvidé mi clave</button><p id="lg_m" role="status"></p></form></div>
+<button class="p" id="lg_b">Ingresar</button><button type="button" id="lg_r" class="lnk">Olvidé mi clave</button><p id="lg_m" role="status"></p></form>
+<div id="lg_x" hidden class="lgx"><h2>Bitácora de escolta</h2><p id="lg_xt"></p><button type="button" class="p" id="lg_own" hidden>Soy Karla: quedar como administradora</button><button type="button" id="lg_out2">Salir</button></div></div>
 <header><div class="in"><div>
 <h1>Bitácora de escolta</h1>
 <p>Custodias del día · 24 h · <button type="button" id="lg_out" class="lnk" title="Cerrar sesión">Salir <span id="lg_u"></span></button></p>
@@ -273,7 +276,12 @@ header .lnk{opacity:.7;font-size:13px}#lg_u{display:none}
 <div class="kpi"><div class="al"><b id="k_al">0</b>sin custodia a tiempo</div><div class="sc"><b id="k_sc">0</b>sin cierre +8 h</div><div><b id="k_t">0</b>servicios</div><div><b id="k_c">0</b>citados sin apertura</div><div class="a"><b id="k_p">0</b>pendientes de cierre</div><div><b id="k_r">0</b>con retraso</div></div>
 <div class="scroll"><table id="tb"><thead><tr><th>N°</th><th>Fecha</th><th>N° OTM</th><th>Cliente</th><th>Serv.</th><th>Contenedor</th><th>Tipo cust.</th><th>Origen</th><th>Destino</th><th>Placa</th><th>Cita</th><th>Lleg. escolta</th><th>Inicio ruta</th><th>Lleg. destino</th><th>Término</th><th>Op. apertura</th><th>Op. cierre</th><th>Estatus</th><th>Observaciones</th><th></th></tr></thead><tbody></tbody></table></div>
 <p class="note" id="b_note"></p>
-<div id="cat_w" class="dlq" style="margin-top:20px;display:none"><b>Cargar catálogos base (solo una vez)</b><small>Elige el archivo catalogos.json que te dio Claude: clientes, placas y lugares de tu Excel. Quedan guardados con clave en tu base de datos.</small><input type="file" id="cat_f" accept=".json,application/json"><small id="cat_m"></small></div>
+<section class="adm dlq" id="adm" style="margin-top:20px"><b>Usuarios autorizados (solo tú lo ves)</b>
+<small>Primero crea el usuario en Firebase (Authentication &gt; Agregar usuario) y luego agrégalo aquí con el mismo correo. Para quitarle el acceso, toca Desactivar.</small>
+<form id="u_f" style="display:grid;gap:8px"><input id="u_e" type="email" placeholder="correo@ejemplo.com" required><input id="u_n" placeholder="Nombre (ej. LUIS)" required style="text-transform:uppercase"><select id="u_r"><option value="op">Operador</option><option value="admin">Administrador(a)</option></select><button class="p">Autorizar</button></form>
+<table class="ut"><tbody id="u_l"></tbody></table><small id="u_m"></small>
+<details id="h_w"><summary>Ver últimos cambios (historial)</summary><table class="ut"><tbody id="h_l"></tbody></table></details></section>
+<div id="cat_w" class="dlq adm" style="margin-top:20px;display:none"><b>Cargar catálogos base (solo una vez)</b><small>Elige el archivo catalogos.json que te dio Claude: clientes, placas y lugares de tu Excel. Quedan guardados con clave en tu base de datos.</small><input type="file" id="cat_f" accept=".json,application/json"><small id="cat_m"></small></div>
 </section>
 </main>
 <div id="shd" hidden></div><div id="toast" role="status"><span id="toast_t"></span><button type="button" id="toast_u">Deshacer</button></div>
@@ -293,9 +301,31 @@ window.appDb=new Promise(res=>{window._dbRes=res});
  addEventListener('DOMContentLoaded',()=>{
   if(!cfg||!cfg.apiKey||/PEGA/.test(cfg.apiKey)){show(true);$('lg_m').textContent='La app aún no está configurada. Falta pegar los datos de Firebase en config.js.';$('lg_f').hidden=true;return}
   firebase.initializeApp(cfg);const auth=firebase.auth(),fs=firebase.firestore();
-  fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  fs.settings({ignoreUndefinedProperties:true});fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
   let started=false;
-  auth.onAuthStateChanged(u=>{if(u){show(false);$('lg_u').textContent=u.email||'';if(!started){started=true;window._dbRes(fs)}}else{show(true);if(started)location.reload()}});
+  const ST=()=>firebase.firestore.FieldValue.serverTimestamp(),STAMP=['uBy','uAt','crBy','crAt'];
+  const wrap=em=>{const log=(p,acc,otm)=>{const[c,id]=p.split('/');fs.collection('historial').add({col:c,id,acc,otm:String(otm||'').slice(0,40),by:em,at:ST()}).catch(()=>{})};
+   return {collection:c=>fs.collection(c),doc:p=>{const r=fs.doc(p);return {get:()=>r.get(),
+    delete:async()=>{let o=null;try{o=(await r.get()).data()}catch(e){}await r.delete();if(p.startsWith('servicios/'))log(p,'borrar',o&&o.otm)},
+    set:async v=>{let prev=null;try{prev=await r.get()}catch(e){try{prev=await r.get({source:'cache'})}catch(e2){}}
+     const d={};Object.entries(v||{}).forEach(([k,x])=>{if(x!==undefined&&!STAMP.includes(k))d[k]=x});
+     const old=prev&&prev.exists?prev.data():null;if(old){if(old.crBy)d.crBy=old.crBy;if(old.crAt)d.crAt=old.crAt}else{d.crBy=em;d.crAt=ST()}
+     d.uBy=em;d.uAt=ST();await r.set(d);if(p.startsWith('servicios/'))log(p,old?'editar':'crear',d.otm)}}}}};
+  window._wrap=wrap;
+  const deny=(t,btn)=>{show(true);$('lg_f').hidden=true;$('lg_x').hidden=false;$('lg_xt').textContent=t;$('lg_own').hidden=!btn};
+  auth.onAuthStateChanged(async u=>{if(!u){$('lg_f').hidden=false;$('lg_x').hidden=true;show(true);if(started)location.reload();return}
+   const em=(u.email||'').toLowerCase();$('lg_u').textContent=em;let role=null,name='';
+   try{const own=await fs.doc('config/owner').get();
+    if(own.exists&&own.data().uid===u.uid)role='admin';
+    else{try{const us=await fs.doc('usuarios/'+em).get();if(us.exists&&us.data().activo===true){role=us.data().rol==='admin'?'admin':'op';name=us.data().n||''}}catch(e){}}
+    if(!role){if(!own.exists)return deny('Primer ingreso: aún no hay administradora. Si eres Karla, toca el botón para quedar como administradora. Esto se hace una sola vez y no se puede cambiar.',true);
+     return deny('Tu usuario ('+em+') no está autorizado o fue desactivado. Pide a Karla que te active.',false)}}
+   catch(e){return deny('No se pudo verificar tu acceso. Revisa tu internet y vuelve a abrir la app.',false)}
+   window.ROLE=role;window.ME_N=name;document.body.dataset.role=role;show(false);
+   if(!started){started=true;window._dbRes(wrap(em))}});
+  $('lg_own').onclick=async()=>{const u=auth.currentUser;if(!u)return;$('lg_own').disabled=true;
+   try{await wrap((u.email||'').toLowerCase()).doc('config/owner').set({uid:u.uid});location.reload()}catch(e){$('lg_xt').textContent='No se pudo: ya hay una administradora registrada.'}};
+  $('lg_out2').onclick=()=>auth.signOut();
   $('lg_f').addEventListener('submit',async e=>{e.preventDefault();$('lg_m').textContent='Ingresando…';$('lg_b').disabled=true;
    try{await auth.signInWithEmailAndPassword($('lg_e').value.trim(),$('lg_p').value);$('lg_m').textContent=''}
    catch(err){const c=err&&err.code||'';$('lg_m').textContent=/invalid|wrong|not-found|credential/.test(c)?'Correo o clave incorrectos.':/too-many/.test(c)?'Demasiados intentos. Espera unos minutos.':/network/.test(c)?'Sin internet. Revisa tu conexión.':'No se pudo ingresar: '+(err.message||err)}
@@ -445,7 +475,7 @@ const T=setTimeout(()=>{if(!db&&document.getElementById('lg').hidden)$('off').te
 $('off').className='msg err';$('off').style.display='block';
 
 (async()=>{
- db=await window.appDb;
+ db=await window.appDb;try{window._admInit&&window._admInit()}catch(e){console.error(e)}
  clearTimeout(T);
  if(!db){$('off').textContent='No se pudo conectar. Revisa tu internet. Si el problema sigue, avisa a Karla.';return}
  $('off').style.display='none';
@@ -541,7 +571,7 @@ $('q').addEventListener('input',()=>{$('b_q').value=$('q').value;$('q').parentNo
 $('q_x').onclick=()=>{$('q').value='';$('q').dispatchEvent(new Event('input'));$('q').focus()};
 const render=()=>{lists2();const a=list();
  $('k_sc').textContent=a.filter(sinCierre).length;$('k_sc').parentNode.classList.toggle('on',a.some(sinCierre));$('k_t').textContent=a.length;$('k_al').textContent=a.filter(atrasado).length;$('k_al').parentNode.classList.toggle('on',a.some(atrasado));$('k_c').textContent=a.filter(r=>!r.opA&&!r.hfin).length;$('k_p').textContent=a.filter(r=>!(r.hlleg&&r.hfin)).length;$('k_r').textContent=a.filter(r=>retraso(r)>0).length;
- $('tb').tBodies[0].innerHTML=a.map((r,i)=>`<tr${atrasado(r)?' class="alarm"':sinCierre(r)?' class="alarm2"':''}><td>${i+1}</td><td>${esc(fdate(r.fecha))}</td><td>${esc(r.otm)}</td><td>${esc(r.cli)}</td><td>${esc(r.serv)}</td><td>${esc([r.cont,r.cont2].filter(Boolean).join(' / '))}</td><td>${esc((r.tcus||'').replace(/,/g,'+'))}</td><td class="w">${esc(r.ori)}</td><td class="w">${esc(r.des)}</td><td>${esc(r.placa)}</td><td>${esc(r.hcita)}</td><td>${esc(r.hesc)||P}</td><td>${esc(r.hini)||P}</td><td>${esc(r.hlleg)||P}</td><td>${esc(r.hfin)||P}</td><td>${esc(r.opA)||P}</td><td>${esc(r.opC)}</td><td>${atrasado(r)?'<b>SIN CUSTODIA</b><br>límite '+esc(lh(limite(r))):sinCierre(r)?'EN RUTA<br><b style="color:#c77700">SIN CIERRE '+sinCierre(r)+' h</b>':esc(estado(r))}</td><td class="w${retraso(r)>0?' late':''}">${esc(obsFinal(r))}</td><td><button class="x" data-del="${esc(r.id)}">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="20">No hay servicios en este rango.</td></tr>';
+ $('tb').tBodies[0].innerHTML=a.map((r,i)=>`<tr${atrasado(r)?' class="alarm"':sinCierre(r)?' class="alarm2"':''}><td>${i+1}</td><td>${esc(fdate(r.fecha))}</td><td>${esc(r.otm)}</td><td>${esc(r.cli)}</td><td>${esc(r.serv)}</td><td>${esc([r.cont,r.cont2].filter(Boolean).join(' / '))}</td><td>${esc((r.tcus||'').replace(/,/g,'+'))}</td><td class="w">${esc(r.ori)}</td><td class="w">${esc(r.des)}</td><td>${esc(r.placa)}</td><td>${esc(r.hcita)}</td><td>${esc(r.hesc)||P}</td><td>${esc(r.hini)||P}</td><td>${esc(r.hlleg)||P}</td><td>${esc(r.hfin)||P}</td><td>${esc(r.opA)||P}</td><td>${esc(r.opC)}</td><td>${atrasado(r)?'<b>SIN CUSTODIA</b><br>límite '+esc(lh(limite(r))):sinCierre(r)?'EN RUTA<br><b style="color:#c77700">SIN CIERRE '+sinCierre(r)+' h</b>':esc(estado(r))}</td><td class="w${retraso(r)>0?' late':''}">${esc(obsFinal(r))}</td><td>${window.ROLE==='admin'?`<button class="x" data-del="${esc(r.id)}">Eliminar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="20">No hay servicios en este rango.</td></tr>';
  $('b_note').textContent=a.length?'El retraso se calcula entre la hora de cita y la hora de llegada a destino.':'';
 };
 ['b_d1','b_d2','b_q','b_f'].forEach(i=>$(i).addEventListener('input',render));setInterval(()=>{if(db)render()},60000);
@@ -573,6 +603,14 @@ document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const t=today()
  if(b.dataset.dl==='mes')a=y+'-'+m+'-01';
  $('b_d1').value=a;$('b_d2').value=z;$('b_f').value='';$('b_q').value='';render();doXls()});
 $('h_dl').onclick=()=>{location.hash='bitacora';setTimeout(()=>document.querySelector('.dlq')?.scrollIntoView({behavior:'smooth',block:'center'}),150)};
+window._admInit=()=>{if(window.ROLE==='admin'){
+ db.collection('usuarios').onSnapshot(s=>{$('u_l').innerHTML=s.docs.map(d=>{const x=d.data();return `<tr><td>${esc(d.id)}<br><small>${esc(x.n||'')} · ${x.rol==='admin'?'Admin':'Operador'}</small></td><td>${x.activo?'Activo':'<b style="color:var(--bad)">Inactivo</b>'}</td><td><button type="button" data-u="${esc(d.id)}" data-a="${x.activo?0:1}">${x.activo?'Desactivar':'Activar'}</button></td></tr>`}).join('')||'<tr><td>Aún no hay usuarios.</td></tr>'},()=>{});
+ $('u_l').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;const r=db.doc('usuarios/'+b.dataset.u);try{const s=await r.get();await r.set({...s.data(),activo:b.dataset.a==='1'});toast(b.dataset.a==='1'?'Usuario activado.':'Usuario desactivado.')}catch(err){$('u_m').textContent='No se pudo: '+(err?.message||err)}};
+ $('u_f').addEventListener('submit',async e=>{e.preventDefault();const em=$('u_e').value.trim().toLowerCase(),n=U($('u_n').value);try{await db.doc('usuarios/'+em).set({n,rol:$('u_r').value,activo:true});$('u_f').reset();toast('Autorizado: '+em);if(n)opSave(n)}catch(err){$('u_m').textContent='No se pudo: '+(err?.message||err)}});
+ $('h_w').addEventListener('toggle',async()=>{if(!$('h_w').open)return;try{const s=await firebase.firestore().collection('historial').orderBy('at','desc').limit(60).get();
+  $('h_l').innerHTML=s.docs.map(d=>{const x=d.data(),t=x.at&&x.at.toDate?x.at.toDate():null;return `<tr><td>${t?esc(t.toLocaleString('es-PE',{hour12:false})):''}</td><td>${esc(x.by)}</td><td>${esc(x.acc)} ${esc(x.otm||'')}</td></tr>`}).join('')}catch(err){$('h_l').innerHTML='<tr><td>No se pudo cargar.</td></tr>'}});
+}
+if(window.ME_N&&!$('me').value){try{setMe(window.ME_N)}catch(e){}}};
 route();
 }
 </script>
