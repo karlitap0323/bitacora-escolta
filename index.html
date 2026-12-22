@@ -162,6 +162,7 @@ body[data-v=citas] .me,body[data-v=bitacora] .me{display:none}
 .srch svg{width:20px;height:20px;flex:none}.srch input{background:none;border:0;min-height:52px;padding:0;font-size:16px}.srch input:focus{border:0}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .srch button{min-height:40px;width:40px;padding:0;border-radius:50%;font-size:22px;background:none;display:none}.srch.has button{display:block}
+.sug{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:6px}.sug[hidden]{display:none}.sug small{flex-basis:100%;color:var(--amb)}.sug button{min-height:36px;padding:4px 12px;border-radius:999px;background:var(--fld);color:var(--ink);font-size:14px;border:1px solid var(--acc)}
 @media(max-width:760px){.srch{position:sticky;top:8px;box-shadow:0 -8px 0 8px var(--bg),0 6px 18px #0006}}
 #b_q{display:none}label:has(#b_q){display:none}
 mark{background:#1fa9e655;color:inherit;border-radius:4px;padding:0 2px}
@@ -210,15 +211,15 @@ header .lnk{opacity:.7;font-size:13px}#lg_u{display:none}
 <label>Fecha <b>*</b><input id="a_fecha" type="date" required></label>
 <label>N° OTM (ID Viaje) <b>*</b><input id="a_otm" required placeholder="Ej. SH2810260260" style="text-transform:uppercase"></label>
 <label class="full" id="a_pickw" style="display:none">Hay varias citas con ese OTM: elige cuál<select id="a_pick"></select></label>
-<label>Cliente <b>*</b><input id="a_cli" list="l_cli" required placeholder="Ej. CLIENTE - SEDE"></label>
+<label>Cliente <b>*</b><input id="a_cli" list="l_cli" required placeholder="Ej. CLIENTE - SEDE"><span class="sug" id="a_cli_sug" hidden></span></label>
 <label>N° Contenedor<input id="a_cont" style="text-transform:uppercase"></label>
 <label id="a_cont2w" style="display:none">2° Contenedor<input id="a_cont2" style="text-transform:uppercase"></label>
 <button type="button" id="a_cont2b" class="addc">+ Agregar 2° contenedor</button>
 <div class="full lbl">Tipo de custodia (puedes marcar más de uno)<input type="hidden" id="a_tcus"><span class="chipsel" id="a_tcusc"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="C">C</button><button type="button" data-v="D">D</button></span></div>
 <div class="info" id="a_info"></div>
 <label>Servicio<select id="a_serv"></select></label>
-<label>Origen (empresa) <b>*</b><input id="a_ori" list="l_lug" required></label>
-<label>Destino (empresa) <b>*</b><input id="a_des" list="l_lug" required></label>
+<label>Origen (empresa) <b>*</b><input id="a_ori" list="l_lug" required><span class="sug" id="a_ori_sug" hidden></span></label>
+<label>Destino (empresa) <b>*</b><input id="a_des" list="l_lug" required><span class="sug" id="a_des_sug" hidden></span></label>
 <label>Placa <b>*</b><input id="a_placa" list="l_pla" required style="text-transform:uppercase"></label>
 <div class="info" id="a_pinfo"></div>
 <label>Conductor<input id="a_cond"></label>
@@ -353,6 +354,18 @@ const ND=s=>{const u=U(s);return L.abr[u]||u};
 const CL=s=>{let u=U(s);for(let i=0;i<3;i++)u=u.replace(/(\s*[,-]\s*(LIMA|CALLAO|LURIN|LURIGANCHO|ATE|VILLA EL SALVADOR|SAN JUAN DE LURIGANCHO|SAN MARTIN DE PORRES|SANTA ANITA|SAN LUIS|LA VICTORIA|CERCADO DE LIMA|CANETE|CAÑETE|CHILCA|PERU))+\s*[.,]?$/,'').replace(/^[\s,.-]+|[\s,.-]+$/g,'');return u};
 const pk=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const placas=()=>{const m={...PL};Object.entries(cat.pla).forEach(([p,e])=>m[p]=e);return m};
+const na2=x=>U(x).replace(/[^A-Z0-9Ñ ]/g,' ').replace(/\s+/g,' ').trim();
+const bg=x=>{const a=[];x=' '+x+' ';for(let i=0;i<x.length-1;i++)a.push(x.slice(i,i+2));return a};
+const dice=(a,b)=>{if(!a||!b)return 0;const A=bg(a),B=bg(b),m={};B.forEach(t=>m[t]=(m[t]||0)+1);let n=0;A.forEach(t=>{if(m[t]){n++;m[t]--}});return 2*n/(A.length+B.length)};
+const simil=(q,c)=>{q=na2(q);c=na2(c);if(!q||!c)return 0;if(c.includes(q))return 2-c.length/1000;const w=c.split(' ');let best=dice(q,c);for(let i=0;i<w.length;i++){const seg=w.slice(i).join(' ').slice(0,q.length+2);best=Math.max(best,dice(q,seg))}return best};
+const SUG={a_cli:()=>[...new Set([...L.cli,...Object.values(cat.cli)])],a_ori:()=>[...new Set([...L.lug,...Object.keys(LD),...Object.values(cat.lug).map(x=>x.l)])],a_des:()=>SUG.a_ori()};
+const sugShow=(id,force)=>{const el=$(id),box=$(id+'_sug');if(!box)return;const q=el.value.trim();const all=SUG[id]();
+ if(el.readOnly||q.length<3||all.some(x=>U(x)===U(q))){box.hidden=true;return}
+ const r=all.map(c=>[c,simil(q,c)]).filter(x=>x[1]>=0.45).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ if(!r.length){box.hidden=!force;box.innerHTML=force?'<small>No está en la lista: se guardará como nuevo.</small>':'';return}
+ const exact=r[0][1]>=1;box.innerHTML=(exact?'':'<small>¿Quisiste decir…?</small>')+r.map(([c])=>`<button type="button" data-v="${esc(c)}">${esc(c)}</button>`).join('');box.hidden=false};
+Object.keys(SUG).forEach(id=>{const el=$(id),box=$(id+'_sug');if(!el||!box)return;let t;el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>sugShow(id),150)});el.addEventListener('blur',()=>setTimeout(()=>sugShow(id,true),200));
+ box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;el.value=b.dataset.v;box.hidden=true;['input','change'].forEach(x=>el.dispatchEvent(new Event(x,{bubbles:true})));setTimeout(()=>{box.hidden=true},200)})});
 const lists=()=>{dl('l_lug',[...new Set([...L.lug,...Object.keys(LD),...Object.values(cat.lug).map(x=>x.l)])].sort());dl('l_cli',[...new Set([...L.cli,...Object.values(cat.cli)])].sort());dl('l_cus',[...new Set([...L.cus,...Object.values(cat.cus)])]);const pm=placas();dl('l_emp',[...new Set(Object.values(pm))].sort());const e=U($('a_emp').value);dl('l_pla',Object.keys(pm).filter(p=>!e||pm[p]===e).sort())};
 const ALI={'VILLA EL SALVADOR':'VES','SAN JUAN DE LURIGANCHO':'SJL','SAN MARTIN DE PORRES':'SMP','SAN JUAN DE MIRAFLORES':'SJM','CERCADO DE LIMA':'CERCADO','SANTIAGO DE SURCO':'SURCO','JESUS MARIA':'JESUS MARIA'};
 const na=s=>U(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -480,8 +493,8 @@ $('off').className='msg err';$('off').style.display='block';
  clearTimeout(T);
  if(!db){$('off').textContent='No se pudo conectar. Revisa tu internet. Si el problema sigue, avisa a Karla.';return}
  $('off').style.display='none';
- const applyBase=b=>{if(!b)return;L.cli=b.cli||[];L.lug=b.lug||[];L.cus=b.cus||[];Object.assign(CM,b.CM||{});Object.assign(LD,b.LD||{});Object.assign(PL,b.PL||{});if(b.ley){L.ley=b.ley;opts('c_ley',L.ley,1)}if(b.OPS){OPS.splice(0,OPS.length,...b.OPS);opsFill()}lists();$('cat_w').style.display='none'};
- db.doc('config/base').get().then(s=>{if(s.exists)applyBase(s.data());else $('cat_w').style.display=''}).catch(()=>{});
+ const applyBase=b=>{if(!b)return;L.cli=b.cli||[];L.lug=b.lug||[];L.cus=b.cus||[];Object.assign(CM,b.CM||{});Object.assign(LD,b.LD||{});Object.assign(PL,b.PL||{});if(b.ley){L.ley=b.ley;opts('c_ley',L.ley,1)}if(b.OPS){OPS.splice(0,OPS.length,...b.OPS);opsFill()}lists();$('cat_w').style.display='none';if(/catálogos base|listas de clientes/.test($('off').textContent))$('off').style.display='none'};
+ db.doc('config/base').get().then(s=>{if(s.exists)applyBase(s.data());else{$('cat_w').style.display='';const o=$('off');o.className='msg err';o.style.display='block';o.textContent=window.ROLE==='admin'?'Faltan los catálogos base (clientes, placas, lugares): sin ellos no salen sugerencias. Cárgalos en la pestaña Bitácora, al final de la página, con el archivo catalogos.json.':'Aún no están cargadas las listas de clientes, placas y lugares. Avisa a Karla.'}}).catch(()=>{});
  $('cat_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());if(!b.PL||!b.cli)throw new Error('no es el archivo de catálogos');await db.doc('config/base').set(b);applyBase(b);toast('Catálogos cargados.')}catch(err){$('cat_m').textContent='No se pudo cargar: '+(err?.message||err)}e.target.value=''};
  db.collection('operadores').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data().n});opsCat={...opsCat,...o};opsFill()},()=>{});
  [['cat_cli','cli'],['cat_cus','cus'],['placas','pla'],['lugares','lug']].forEach(([c,k])=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();o[d.id]=k==='pla'?x.emp:k==='lug'?x:x.v});cat[k]=o;lists()},()=>{}));
