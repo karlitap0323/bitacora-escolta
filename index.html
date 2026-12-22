@@ -158,10 +158,11 @@ body[data-v=citas] .me,body[data-v=bitacora] .me{display:none}
 .chipsel button{width:56px;height:56px;border-radius:16px;font-size:20px;font-weight:800;background:var(--fld);color:var(--ink);border:2px solid transparent}
 .chipsel button.on{background:var(--acc);color:#fff}
 .addc{align-self:end;background:none;color:var(--acc);font-weight:700;border:1px dashed var(--acc)}
-.srch{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--fld);border-radius:999px;padding:0 6px 0 16px;margin:0 auto 14px;box-shadow:0 6px 18px #0006;color:var(--mut)}
+.srch{position:relative;z-index:6;display:flex;align-items:center;gap:8px;background:var(--fld);border-radius:999px;padding:0 6px 0 16px;margin:0 auto 14px;box-shadow:0 6px 18px #0006;color:var(--mut)}
 .srch svg{width:20px;height:20px;flex:none}.srch input{background:none;border:0;min-height:52px;padding:0;font-size:16px}.srch input:focus{border:0}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .srch button{min-height:40px;width:40px;padding:0;border-radius:50%;font-size:22px;background:none;display:none}.srch.has button{display:block}
+@media(max-width:760px){.srch{position:sticky;top:8px;box-shadow:0 -8px 0 8px var(--bg),0 6px 18px #0006}}
 #b_q{display:none}label:has(#b_q){display:none}
 mark{background:#1fa9e655;color:inherit;border-radius:4px;padding:0 2px}
 label{display:flex;flex-wrap:wrap;column-gap:4px;align-items:baseline}label>input,label>select,label>textarea,label>.t{flex-basis:100%}
@@ -278,7 +279,7 @@ header .lnk{opacity:.7;font-size:13px}#lg_u{display:none}
 <p class="note" id="b_note"></p>
 <section class="adm dlq" id="adm" style="margin-top:20px"><b>Usuarios autorizados (solo tú lo ves)</b>
 <small>Primero crea el usuario en Firebase (Authentication &gt; Agregar usuario) y luego agrégalo aquí con el mismo correo. Para quitarle el acceso, toca Desactivar.</small>
-<form id="u_f" style="display:grid;gap:8px"><input id="u_e" type="email" placeholder="correo@ejemplo.com" required><input id="u_n" placeholder="Nombre (ej. LUIS)" required style="text-transform:uppercase"><select id="u_r"><option value="op">Operador</option><option value="admin">Administrador(a)</option></select><button class="p">Autorizar</button></form>
+<form id="u_f" style="display:grid;gap:8px;max-width:520px"><label>Correo<input id="u_e" type="email" placeholder="correo@ejemplo.com" required></label><label>Nombre<input id="u_n" placeholder="Ej. LUIS" required style="text-transform:uppercase"></label><label>Rol<select id="u_r"><option value="op" selected>Operador</option><option value="admin">Administrador(a)</option></select></label><button class="p">Autorizar</button></form>
 <table class="ut"><tbody id="u_l"></tbody></table><small id="u_m"></small>
 <details id="h_w"><summary>Ver últimos cambios (historial)</summary><table class="ut"><tbody id="h_l"></tbody></table></details></section>
 <div id="cat_w" class="dlq adm" style="margin-top:20px;display:none"><b>Cargar catálogos base (solo una vez)</b><small>Elige el archivo catalogos.json que te dio Claude: clientes, placas y lugares de tu Excel. Quedan guardados con clave en tu base de datos.</small><input type="file" id="cat_f" accept=".json,application/json"><small id="cat_m"></small></div>
