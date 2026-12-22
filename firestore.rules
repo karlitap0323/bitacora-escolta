@@ -2,6 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Solo usuarios que ingresaron con correo y clave pueden leer y escribir.
+    // IMPORTANTE: en Authentication > Settings > User actions desmarcar "Enable create (sign-up)"
+    // para que solo existan los usuarios creados por Karla en la consola.
     match /{col}/{id} {
       allow read, write: if request.auth != null
         && col in ['servicios','cat_cli','cat_cus','placas','lugares','operadores','config'];
